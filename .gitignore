@@ -1,0 +1,28 @@
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Virtual environment
+.venv/
+venv/
+env/
+
+# Dataset
+data/raw/
+data/processed/
+
+# Model files
+*.pth
+*.pt
+*.keras
+*.h5
+
+# IDE files
+.idea/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Logs
+*.log
