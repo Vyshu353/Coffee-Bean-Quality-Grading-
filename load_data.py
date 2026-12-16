@@ -2,9 +2,13 @@
 from pathlib import Path
 import json
 
-import torch
-from torchvision import datasets, transforms
+from torchvision import datasets
 from torch.utils.data import DataLoader
+
+from modules.preprocessing import (
+    get_train_transforms,
+    get_test_transforms
+)
 
 
 # ==========================================
@@ -26,35 +30,29 @@ CLASSES = ["Dark", "Green", "Light", "Medium"]
 
 
 # ==========================================
-# IMAGE TRANSFORM
-# ==========================================
-
-image_transform = transforms.Compose([
-    transforms.Resize((IMAGE_SIZE, IMAGE_SIZE)),
-    transforms.ToTensor()
-])
-
-
-# ==========================================
 # LOAD DATASET
 # ==========================================
 
 def load_datasets():
 
     if not TRAIN_DIR.exists():
-        raise FileNotFoundError(f"Training folder not found: {TRAIN_DIR}")
+        raise FileNotFoundError(
+            f"Training folder not found: {TRAIN_DIR}"
+        )
 
     if not TEST_DIR.exists():
-        raise FileNotFoundError(f"Testing folder not found: {TEST_DIR}")
+        raise FileNotFoundError(
+            f"Testing folder not found: {TEST_DIR}"
+        )
 
     train_dataset = datasets.ImageFolder(
         root=str(TRAIN_DIR),
-        transform=image_transform
+        transform=get_train_transforms()
     )
 
     test_dataset = datasets.ImageFolder(
         root=str(TEST_DIR),
-        transform=image_transform
+        transform=get_test_transforms()
     )
 
     if train_dataset.classes != CLASSES:
@@ -66,6 +64,9 @@ def load_datasets():
         raise ValueError(
             f"Unexpected testing classes: {test_dataset.classes}"
         )
+
+    if train_dataset.class_to_idx != test_dataset.class_to_idx:
+        raise ValueError("Training and testing class mappings do not match.")
 
     return train_dataset, test_dataset
 
@@ -126,7 +127,12 @@ def save_dataset_information(train_dataset, test_dataset):
         "testing_images": len(test_dataset),
         "training_distribution": get_dataset_information(train_dataset),
         "testing_distribution": get_dataset_information(test_dataset),
-        "image_size": IMAGE_SIZE
+        "image_size": IMAGE_SIZE,
+        "batch_size": BATCH_SIZE,
+        "normalization": {
+            "mean": [0.5, 0.5, 0.5],
+            "std": [0.5, 0.5, 0.5]
+        }
     }
 
     output_file = PROCESSED_DIR / "dataset.json"
@@ -145,7 +151,19 @@ if __name__ == "__main__":
 
     train_dataset, test_dataset = load_datasets()
 
-    train_loader, test_loader = create_data_loaders()
+    train_loader = DataLoader(
+        train_dataset,
+        batch_size=BATCH_SIZE,
+        shuffle=True,
+        num_workers=0
+    )
+
+    test_loader = DataLoader(
+        test_dataset,
+        batch_size=BATCH_SIZE,
+        shuffle=False,
+        num_workers=0
+    )
 
     print("\n========== DATASET INFORMATION ==========")
 
@@ -163,6 +181,9 @@ if __name__ == "__main__":
     print("\nBatch Image Shape:", images.shape)
     print("Batch Label Shape:", labels.shape)
 
+    print("\nImage Minimum Value:", images.min().item())
+    print("Image Maximum Value:", images.max().item())
+
     save_dataset_information(train_dataset, test_dataset)
 
-    print("\nPyTorch Data Loading Completed Successfully!")
+    print("\nPyTorch Data Loading and Preprocessing Completed Successfully!")
