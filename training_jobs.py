@@ -13,8 +13,6 @@ BASE_DIR = Path(__file__).resolve().parent
 RESULTS_DIR = BASE_DIR / "results"
 CHART_DIR = BASE_DIR / "static" / "charts"
 
-HISTORY_FILE = RESULTS_DIR / "ann_history.json"
-
 CHART_DIR.mkdir(parents=True, exist_ok=True)
 
 
@@ -22,14 +20,16 @@ CHART_DIR.mkdir(parents=True, exist_ok=True)
 # LOAD TRAINING HISTORY
 # ==========================================
 
-def load_training_history():
+def load_training_history(model_name):
 
-    if not HISTORY_FILE.exists():
+    history_file = RESULTS_DIR / f"{model_name}_history.json"
+
+    if not history_file.exists():
         raise FileNotFoundError(
-            f"Training history not found: {HISTORY_FILE}"
+            f"Training history not found: {history_file}"
         )
 
-    with open(HISTORY_FILE, "r") as file:
+    with open(history_file, "r") as file:
         history = json.load(file)
 
     required_keys = [
@@ -42,17 +42,17 @@ def load_training_history():
     for key in required_keys:
         if key not in history:
             raise ValueError(
-                f"Missing training history field: {key}"
+                f"Missing history field: {key}"
             )
 
     return history
 
 
 # ==========================================
-# PLOT ACCURACY GRAPH
+# PLOT ACCURACY
 # ==========================================
 
-def plot_accuracy(history):
+def plot_accuracy(history, model_name):
 
     train_accuracy = history["train_accuracy"]
     test_accuracy = history["test_accuracy"]
@@ -83,7 +83,9 @@ def plot_accuracy(history):
     plt.xlabel("Epochs")
     plt.ylabel("Accuracy (%)")
 
-    plt.title("ANN Training and Testing Accuracy")
+    plt.title(
+        f"{model_name.upper()} Training and Testing Accuracy"
+    )
 
     plt.xticks(list(epochs))
     plt.legend()
@@ -91,21 +93,20 @@ def plot_accuracy(history):
 
     plt.tight_layout()
 
-    output_file = CHART_DIR / "ann_accuracy.png"
+    output_file = CHART_DIR / f"{model_name}_accuracy.png"
 
     plt.savefig(output_file, dpi=300)
 
     print("Accuracy graph saved:", output_file)
 
-    plt.show()
     plt.close()
 
 
 # ==========================================
-# PLOT LOSS GRAPH
+# PLOT LOSS
 # ==========================================
 
-def plot_loss(history):
+def plot_loss(history, model_name):
 
     train_loss = history["train_loss"]
     test_loss = history["test_loss"]
@@ -136,7 +137,9 @@ def plot_loss(history):
     plt.xlabel("Epochs")
     plt.ylabel("Loss")
 
-    plt.title("ANN Training and Testing Loss")
+    plt.title(
+        f"{model_name.upper()} Training and Testing Loss"
+    )
 
     plt.xticks(list(epochs))
     plt.legend()
@@ -144,14 +147,30 @@ def plot_loss(history):
 
     plt.tight_layout()
 
-    output_file = CHART_DIR / "ann_loss.png"
+    output_file = CHART_DIR / f"{model_name}_loss.png"
 
     plt.savefig(output_file, dpi=300)
 
     print("Loss graph saved:", output_file)
 
-    plt.show()
     plt.close()
+
+
+# ==========================================
+# PROCESS MODEL HISTORY
+# ==========================================
+
+def process_model(model_name):
+
+    print(f"\n========== {model_name.upper()} VISUALIZATION ==========")
+
+    history = load_training_history(model_name)
+
+    plot_accuracy(history, model_name)
+
+    plot_loss(history, model_name)
+
+    print(f"{model_name.upper()} graphs generated successfully!")
 
 
 # ==========================================
@@ -160,24 +179,24 @@ def plot_loss(history):
 
 def main():
 
-    print("\n========== ANN TRAINING VISUALIZATION ==========")
+    print("\n========== MODEL TRAINING VISUALIZATION ==========")
 
-    history = load_training_history()
+    # Generate ANN graphs
+    process_model("ann")
 
-    print("\nGenerating ANN accuracy graph...")
+    # Generate CNN graphs
+    process_model("cnn")
 
-    plot_accuracy(history)
+    print("\n========== ALL GRAPHS GENERATED ==========")
 
-    print("\nGenerating ANN loss graph...")
-
-    plot_loss(history)
-
-    print("\n========== GENERATED CHARTS ==========")
+    print("\nGenerated Files:")
 
     print("1. ann_accuracy.png")
     print("2. ann_loss.png")
+    print("3. cnn_accuracy.png")
+    print("4. cnn_loss.png")
 
-    print("\nANN Training Graphs Generated Successfully!")
+    print("\nTraining Visualization Completed Successfully!")
 
 
 # ==========================================
