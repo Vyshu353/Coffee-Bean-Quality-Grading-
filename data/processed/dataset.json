@@ -1,0 +1,29 @@
+{
+    "classes": [
+        "Dark",
+        "Green",
+        "Light",
+        "Medium"
+    ],
+    "class_to_index": {
+        "Dark": 0,
+        "Green": 1,
+        "Light": 2,
+        "Medium": 3
+    },
+    "training_images": 1200,
+    "testing_images": 400,
+    "training_distribution": {
+        "Dark": 300,
+        "Green": 300,
+        "Light": 300,
+        "Medium": 300
+    },
+    "testing_distribution": {
+        "Dark": 100,
+        "Green": 100,
+        "Light": 100,
+        "Medium": 100
+    },
+    "image_size": 128
+}

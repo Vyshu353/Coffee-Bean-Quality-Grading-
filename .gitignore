@@ -10,7 +10,8 @@ env/
 
 # Dataset
 data/raw/
-data/processed/
+data/processed/*
+!data/processed/dataset.json
 
 # Model files
 *.pth
